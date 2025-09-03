@@ -1,0 +1,77 @@
+import java.util.Scanner;
+
+public class Sudoku {
+    private static final int SIZE = 9;
+    private final int[][] board = new int[SIZE][SIZE];
+    private final boolean[][] fixed = new boolean[SIZE][SIZE];
+
+    // Construtor que inicializa o tabuleiro com os dados recebidos
+    public Sudoku(String[] args) {
+        for (String arg : args) {
+            String[] parts = arg.split(";");
+            String[] pos = parts[0].split(",");
+            int row = Integer.parseInt(pos[1]);
+            int col = Integer.parseInt(pos[0]);
+            int value = Integer.parseInt(parts[1]);
+            boolean isFixed = Boolean.parseBoolean(parts[2]);
+            board[row][col] = value;
+            fixed[row][col] = isFixed;
+        }
+    }
+
+    // Exibe o tabuleiro
+    public void printBoard() {
+        System.out.println("-------------------------");
+        for (int i = 0; i < SIZE; i++) {
+            for (int j = 0; j < SIZE; j++) {
+                if (j % 3 == 0) System.out.print("| ");
+                System.out.print(board[i][j] + " ");
+            }
+            System.out.println("|");
+            if ((i + 1) % 3 == 0) System.out.println("-------------------------");
+        }
+    }
+
+    // Verifica se a jogada é válida
+    private boolean isValidMove(int row, int col, int value) {
+        for (int i = 0; i < SIZE; i++) {
+            if (board[row][i] == value || board[i][col] == value) return false;
+        }
+        int startRow = (row / 3) * 3;
+        int startCol = (col / 3) * 3;
+        for (int i = startRow; i < startRow + 3; i++) {
+            for (int j = startCol; j < startCol + 3; j++) {
+                if (board[i][j] == value) return false;
+            }
+        }
+        return true;
+    }
+
+    // Permite ao usuário jogar
+    public void play() {
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            printBoard();
+            System.out.println("Digite linha(0-8), coluna(0-8) e valor(1-9) separados por espaço ou -1 para sair:");
+            int row = scanner.nextInt();
+            if (row == -1) break;
+            int col = scanner.nextInt();
+            int value = scanner.nextInt();
+
+            if (fixed[row][col]) {
+                System.out.println("Esta posição é fixa. Escolha outra.");
+            } else if (isValidMove(row, col, value)) {
+                board[row][col] = value;
+            } else {
+                System.out.println("Jogada inválida!");
+            }
+        }
+        scanner.close();
+    }
+
+    public static void main(String[] args) {
+        // Exemplo de execução: java Sudoku "0,0;4;false" "1,0;7;false" ...
+        Sudoku sudoku = new Sudoku(args);
+        sudoku.play();
+    }
+}
